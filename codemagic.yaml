@@ -1,0 +1,33 @@
+workflows:
+  voxelrt-ios:
+    name: VoxelRT v0.1 unsigned iOS IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      xcode: latest
+    scripts:
+      - name: Verify Xcode and Metal tools
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          if ! xcrun --sdk iphoneos metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun --sdk iphoneos metal --version
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen --version
+      - name: Generate project and build unsigned arm64 app
+        script: |
+          set -euo pipefail
+          xcodegen generate
+          xcodebuild -project VoxelRT.xcodeproj -scheme VoxelRT -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -arch arm64 \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" build 2>&1 | tee build.log
+      - name: Package and verify IPA
+        script: |
+          bash scripts/package-ipa.sh
+    artifacts:
+      - VoxelRT-v0.1-unsigned.ipa
+      - build.log
