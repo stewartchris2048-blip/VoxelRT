@@ -1,0 +1,6 @@
+PASS project + Actions YAML
+PASS shader entry points, AS slots, ABI assertions
+PASS all 12 cube triangles outward wound
+PASS CPU reference hit/miss/range
+PASS CPU reference projection depth
+PASS plist, packaging shell syntax; no Apple compile/GPU testing performed.
